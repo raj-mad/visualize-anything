@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bitcoin whitepaper (PDF, 9 pages)</title>
+<style>
+:root{--bg:#fafaf8;--fg:#1f2328;--mute:#6b7280;--line:#c9ccd1;--card:#fff;--accent:#2563eb;--grp:#f1f2ee;
+--actor:#7c3aed;--service:#2563eb;--store:#0d9488;--external:#d97706;--process:#475569;--doc:#0891b2;--concept:#db2777;--risk:#dc2626}
+@media(prefers-color-scheme:dark){:root{--bg:#14161a;--fg:#e6e8eb;--mute:#9aa3ad;--line:#3a3f47;--card:#1d2026;--accent:#6ea0ff;--grp:#1a1d22}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--fg);height:100vh;display:flex;flex-direction:column}
+header{padding:12px 18px;border-bottom:1px solid var(--line);display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header h1{font-size:17px;margin:0}
+header .sum{color:var(--mute);flex:1 1 320px;font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--card);color:var(--fg);padding:6px 14px;cursor:pointer;font:inherit}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--accent);color:#fff}
+input[type=search]{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:6px 10px;border-radius:8px;font:inherit;width:170px}
+#story{display:flex;gap:10px;padding:10px 18px;border-bottom:1px solid var(--line);overflow-x:auto}
+#story:empty{display:none}
+#story .s{flex:1 0 190px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px}
+#story .s b{display:block;color:var(--accent);font-size:11px;letter-spacing:.05em;text-transform:uppercase}
+main{flex:1;display:flex;min-height:0}
+#stage{flex:1;position:relative;min-width:0}
+svg{width:100%;height:100%;cursor:grab;display:block}
+svg:active{cursor:grabbing}
+.grp rect{fill:var(--grp);stroke:var(--line);stroke-dasharray:4 4;rx:12}
+.grp text{fill:var(--mute);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.node{cursor:pointer}
+.node rect.box{fill:var(--card);stroke:var(--c);stroke-width:1.5;rx:10}
+.node rect.bar{fill:var(--c)}
+.node.inferred rect.box{stroke-dasharray:6 3}
+.node.assumed rect.box{stroke-dasharray:2 3}
+.node text.t{fill:var(--fg);font-weight:600}
+.node text.sub{fill:var(--mute)}
+.node text.badge{fill:var(--c);font-size:10px;font-weight:700}
+.node.sel rect.box{stroke-width:3}
+.edge path{fill:none;stroke:var(--line);stroke-width:1.5}
+.edge.back path{stroke-dasharray:5 4}
+.edge text{fill:var(--mute);font-size:11px}
+.edge .lbl{fill:var(--bg);stroke:none}
+svg.focus .node:not(.hl),svg.focus .edge:not(.hl){opacity:.18}
+.edge.hl path{stroke:var(--accent);stroke-width:2.4}
+.node.dim{opacity:.2}
+#panel{width:340px;border-left:1px solid var(--line);padding:14px 16px;overflow:auto;background:var(--card);font-size:13px}
+#panel h2{margin:0 0 2px;font-size:16px}
+#panel .k{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.05em;margin:12px 0 3px}
+#panel .pill{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin-right:4px}
+#panel blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);color:var(--mute)}
+#panel ul{padding-left:18px;margin:4px 0}
+#panel a{color:var(--accent);cursor:pointer}
+#insights{border-top:1px solid var(--line);padding:10px 18px;display:none;flex-wrap:wrap;gap:24px;font-size:13px;max-height:30vh;overflow:auto}
+#insights.on{display:flex}
+#insights div{flex:1 1 220px}#insights h3{margin:0 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+#insights ul{margin:0;padding-left:18px}
+#legend{display:flex;gap:14px;font-size:11px;color:var(--mute);flex-wrap:wrap;padding:6px 18px;border-bottom:1px solid var(--line)}
+#legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;background:var(--c)}
+@media(max-width:900px){main{flex-direction:column}#panel{width:100%;border-left:0;border-top:1px solid var(--line);max-height:32vh}header .sum{flex-basis:100%}}
+#fit{position:absolute;right:12px;top:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:4px 10px;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <div class="sum" id="sum"></div>
+  <div class="seg" id="lv"><button data-l="1">Basic</button><button data-l="2">Intermediate</button><button data-l="3">Expert</button></div>
+  <input type="search" id="q" placeholder="Search nodes…">
+</header>
+<div id="story"></div>
+<div id="legend"></div>
+<main>
+  <div id="stage"><svg id="svg"></svg><button id="fit">Fit</button></div>
+  <aside id="panel"><div style="color:var(--mute)">Click any box to see what it is, where it came from in the source, and what it connects to.</div></aside>
+</main>
+<div id="insights"></div>
+<script>
+const M = {"title":"Bitcoin whitepaper (PDF, 9 pages)","summary":"How the paper's proposed system fits together: who pays whom, who keeps the shared history, and how an attacker is held off. Built from the PDF text with page and section references.","story":["A payer signs a coin over to a payee and announces it to everyone on a peer-to-peer network.","Nodes bundle new payments into a block and compete to find a costly proof-of-work for it.","The winning block is added to a shared chain that everyone agrees is the longest; its order is the record of who paid first.","The payee checks the chain instead of trusting a bank, and an attacker would have to redo all that work to rewrite history."],"groups":[{"id":"people","label":"People"},{"id":"network","label":"Peer-to-peer network"},{"id":"ledger","label":"Shared history (the chain)"}],"nodes":[{"id":"payer","label":"Payer","kind":"actor","level":1,"group":"people","basic":"Wants to send electronic cash to someone.","evidence":[{"src":"bitcoin.pdf p.1 Abstract"}]},{"id":"payee","label":"Payee","kind":"actor","level":1,"group":"people","basic":"Receives the payment and wants proof it is not double-spent.","evidence":[{"src":"bitcoin.pdf p.2 §2"}]},{"id":"network","label":"Peer-to-peer network","kind":"service","level":1,"basic":"Everyone's computers, working together with no bank in the middle.","evidence":[{"src":"bitcoin.pdf p.3 §5"}]},{"id":"chain","label":"Shared history (chain)","kind":"store","level":1,"basic":"The agreed, tamper-evident record of every payment in order.","evidence":[{"src":"bitcoin.pdf p.2 §3"}]},{"id":"attacker","label":"Attacker","kind":"risk","level":1,"group":"people","basic":"Someone trying to rewrite history to take a payment back.","evidence":[{"src":"bitcoin.pdf p.3 §4"},{"src":"bitcoin.pdf p.5 §11"}]},{"id":"nodes","label":"Nodes","kind":"service","level":2,"parent":"network","group":"network","tech":"peers, best-effort broadcast","detail":"Computers that relay transactions, build blocks and validate each other's work. They can leave and rejoin at will.","evidence":[{"src":"bitcoin.pdf p.1 Abstract"},{"src":"bitcoin.pdf p.3 §5 steps 1-6"}]},{"id":"pow","label":"Proof-of-work","kind":"process","level":2,"parent":"network","group":"network","tech":"SHA-256, nonce search","detail":"Nodes search for a nonce so the block's hash starts with enough zero bits. Hard to find, one hash to verify.","evidence":[{"src":"bitcoin.pdf p.3 §4"}]},{"id":"incentive","label":"Reward and fees","kind":"concept","level":2,"parent":"network","group":"network","detail":"The first transaction in a block mints new coin for its creator; later, fees can replace it.","evidence":[{"src":"bitcoin.pdf p.4 §6"}]},{"id":"tx","label":"Transaction","kind":"doc","level":2,"parent":"chain","group":"ledger","tech":"chain of digital signatures","detail":"A coin is a chain of signatures; each owner signs a hash of the previous transaction plus the next owner's public key.","evidence":[{"src":"bitcoin.pdf p.2 §2"}]},{"id":"block","label":"Block","kind":"doc","level":2,"parent":"chain","group":"ledger","tech":"prev hash + nonce + txs","detail":"A batch of transactions linked to the previous block by its hash. Changing it means redoing its work and every later block's.","evidence":[{"src":"bitcoin.pdf p.3 §4"}]},{"id":"merkle","label":"Merkle tree","kind":"concept","level":2,"parent":"chain","group":"ledger","detail":"Transactions are hashed in a tree so only the root goes in the block hash; old spent branches can be pruned.","evidence":[{"src":"bitcoin.pdf p.4 §7"}]},{"id":"spv","label":"Light verification (SPV)","kind":"process","level":2,"parent":"chain","group":"ledger","detail":"Check a payment with only block headers and a Merkle branch, no full node needed.","evidence":[{"src":"bitcoin.pdf p.5 §8"}]},{"id":"broadcast","label":"Broadcast","kind":"process","level":3,"parent":"nodes","group":"network","detail":"New transactions and blocks are sent to all nodes.","expert":"Delivery is best-effort: a node that misses a block asks for it when the next one arrives (p.4), so the design tolerates dropped messages but assumes eventual connectivity.","evidence":[{"src":"bitcoin.pdf p.3 §5 step 1"},{"src":"bitcoin.pdf p.4 §5"}]},{"id":"fork","label":"Longest-chain rule","kind":"process","level":3,"parent":"nodes","group":"network","detail":"Nodes always extend the longest chain; if two blocks arrive at once they keep both branches until one grows longer.","expert":"This is the consensus rule: the chain with the most proof-of-work wins, so 'one CPU, one vote' replaces 'one IP, one vote'.","evidence":[{"src":"bitcoin.pdf p.3 §5"},{"src":"bitcoin.pdf p.3 §4"}]},{"id":"work","label":"Nonce search","kind":"process","level":3,"parent":"pow","group":"network","detail":"Increment a nonce until the block hash has the required zero bits.","evidence":[{"src":"bitcoin.pdf p.3 §4"}]},{"id":"difficulty","label":"Difficulty adjustment","kind":"process","level":3,"parent":"pow","group":"network","detail":"A moving average targeting blocks per hour: too fast, difficulty rises.","expert":"Stated only qualitatively; the paper gives no window length or target rate (p.3 §4).","evidence":[{"src":"bitcoin.pdf p.3 §4"}]},{"id":"sig_chain","label":"Signature chain","kind":"process","level":3,"parent":"tx","group":"ledger","detail":"Verify ownership by following signatures back through each transfer.","evidence":[{"src":"bitcoin.pdf p.2 §2"}]},{"id":"multi_io","label":"Multiple inputs and outputs","kind":"concept","level":3,"parent":"tx","group":"ledger","detail":"Combine or split value; usually at most two outputs: payment and change.","evidence":[{"src":"bitcoin.pdf p.5 §9"}]},{"id":"keys","label":"Fresh key per transaction","kind":"concept","level":3,"parent":"tx","group":"ledger","detail":"A new key pair per transaction keeps payments from being linked to one owner.","expert":"Privacy comes from anonymous keys, not hidden transactions. Multi-input transactions still reveal common ownership (p.6 §10).","evidence":[{"src":"bitcoin.pdf p.6 §10"}]}],"edges":[{"from":"payer","to":"payee","label":"signed transfer","basic":"pays directly","evidence":[{"src":"bitcoin.pdf p.1 Abstract"}]},{"from":"payer","to":"broadcast","label":"announces transaction","basic":"announces payment","evidence":[{"src":"bitcoin.pdf p.3 §5 step 1"}]},{"from":"payer","to":"sig_chain","label":"signs hash + next owner's key","evidence":[{"src":"bitcoin.pdf p.2 §2"}]},{"from":"broadcast","to":"work","label":"txs collected into a block","evidence":[{"src":"bitcoin.pdf p.3 §5 steps 2-3"}]},{"from":"difficulty","to":"work","label":"sets zero-bit target","evidence":[{"src":"bitcoin.pdf p.3 §4"}]},{"from":"work","to":"block","label":"block with valid proof-of-work","basic":"records it in order","evidence":[{"src":"bitcoin.pdf p.3 §5 step 4"}]},{"from":"work","to":"fork","label":"next proof extends one branch","evidence":[{"src":"bitcoin.pdf p.3 §5"}]},{"from":"fork","to":"block","label":"accept only if txs valid, unspent","evidence":[{"src":"bitcoin.pdf p.3 §5 step 5"}]},{"from":"incentive","to":"block","label":"first tx mints new coin","evidence":[{"src":"bitcoin.pdf p.4 §6"}]},{"from":"sig_chain","to":"block","label":"included in","evidence":[{"src":"bitcoin.pdf p.3 §5"}]},{"from":"multi_io","to":"sig_chain","label":"inputs and change outputs","evidence":[{"src":"bitcoin.pdf p.5 §9"}]},{"from":"keys","to":"sig_chain","label":"new key pair each time","evidence":[{"src":"bitcoin.pdf p.6 §10"}]},{"from":"block","to":"merkle","label":"tx root goes in header hash","evidence":[{"src":"bitcoin.pdf p.4 §7"}]},{"from":"payee","to":"spv","label":"asks for headers + Merkle branch","basic":"checks it","evidence":[{"src":"bitcoin.pdf p.5 §8"}]},{"from":"spv","to":"block","label":"keeps headers of longest chain","evidence":[{"src":"bitcoin.pdf p.5 §8"}]},{"from":"spv","to":"merkle","label":"Merkle branch to the tx","evidence":[{"src":"bitcoin.pdf p.5 §8"}]},{"from":"attacker","to":"block","label":"tries to rewrite a past block","basic":"tries to rewrite","evidence":[{"src":"bitcoin.pdf p.3 §4"}]},{"from":"attacker","to":"fork","label":"must outpace the honest chain","evidence":[{"src":"bitcoin.pdf p.3 §4"}]},{"from":"attacker","to":"spv","label":"can fool light clients while overpowering","evidence":[{"src":"bitcoin.pdf p.5 §8"}]}],"notes":{"gaps":["How nodes discover each other is never specified; §5 only says transactions are broadcast to all nodes.","Difficulty adjustment is described as a moving average with no window or target rate (p.3 §4).","The paper says fees can eventually replace the block reward (p.4 §6) but does not show fees alone keep honest behavior profitable."],"risks":["Security assumes honest nodes hold a majority of CPU power (p.1 Abstract, p.3 §4); a majority attacker can reverse their own recent payments.","Light clients can be fooled by fabricated transactions while an attacker overpowers the network (p.5 §8).","Multi-input transactions link their inputs to one owner, weakening the anonymous-key privacy model (p.6 §10)."],"questions":["How many confirmations make a payment safe against a given attacker share? (§11 gives the math; the threshold is a business choice.)","What replaces full-node verification for merchants who receive frequent payments? (§8 suggests running their own nodes.)"]}};
+let L = 2, selected = null, view = null;
+const KINDS = {actor:'Person / actor',service:'Service / component',store:'Data store',external:'External system',process:'Process / step',doc:'Document / artifact',concept:'Concept',risk:'Risk'};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const byId = Object.fromEntries(M.nodes.map(n => [n.id, n]));
+const lvl = n => n.level || 2;
+const kindColor = k => `var(--${KINDS[k] ? k : 'process'})`;
+
+function visOf(id){ let n = byId[id]; while(n && lvl(n) > L) n = n.parent ? byId[n.parent] : null; return n ? n.id : null; }
+
+function compute(){
+  const expanded = new Set(M.nodes.filter(n => lvl(n) <= L && n.parent).map(n => n.parent));
+  const nodes = M.nodes.filter(n => lvl(n) <= L && !expanded.has(n.id));
+  const seen = new Map();
+  for(const e of M.edges){
+    if(L === 1 && !e.basic) continue; // Basic shows only curated edges
+    const f = visOf(e.from), t = visOf(e.to);
+    if(!f || !t || f === t || expanded.has(f) || expanded.has(t)) continue;
+    if(f === e.from && t === e.to && (e.level || 1) > L) continue;
+    const k = f + '>' + t;
+    const lab = (L === 1 && e.basic) ? e.basic : e.label;
+    if(!seen.has(k)) seen.set(k, {from:f, to:t, labels:[], ev:[], raw:[]});
+    const o = seen.get(k);
+    if(lab && !o.labels.includes(lab)) o.labels.push(lab);
+    if(e.evidence) o.ev.push(...e.evidence);
+    o.raw.push(e);
+  }
+  const edges = [...seen.values()].map(o => ({...o, label: o.labels.length > 2 ? o.labels.slice(0,2).join(' · ') + ' +' + (o.labels.length - 2) : o.labels.join(' · ')}));
+  return {nodes, edges};
+}
+
+function layout(nodes, edges, useGroups){
+  const NW = L === 1 ? 220 : 190, NH = L === 1 ? 72 : 60, GX = 90, GY = 22, PAD = 30, HEAD = 26;
+  const ids = nodes.map(n => n.id), out = {}, inn = {};
+  ids.forEach(i => { out[i] = []; inn[i] = []; });
+  const st = {};
+  const dfs = u => { st[u] = 1; for(const e of edges.filter(e => e.from === u)){ if(st[e.to] === 1) e.back = true; else if(!st[e.to]) dfs(e.to); } st[u] = 2; };
+  ids.filter(i => !edges.some(e => e.to === i)).forEach(i => st[i] || dfs(i));
+  ids.forEach(i => st[i] || dfs(i));
+  const fwd = edges.filter(e => !e.back);
+  const layer = Object.fromEntries(ids.map(i => [i, 0]));
+  for(let k = 0; k < ids.length; k++) for(const e of fwd) layer[e.to] = Math.max(layer[e.to], layer[e.from] + 1);
+  edges.forEach(e => { out[e.from].push(e.to); inn[e.to].push(e.from); });
+  const gOrder = (M.groups || []).map(g => g.id);
+  const gkey = n => useGroups && n.group ? n.group : '_';
+  const keys = [...new Set([...gOrder.filter(g => nodes.some(n => gkey(n) === g)), ...(nodes.some(n => gkey(n) === '_') ? ['_'] : [])])];
+  const nl = Math.max(...Object.values(layer)) + 1;
+  const cell = {}; // key|layer -> nodes
+  nodes.forEach(n => { const c = gkey(n) + '|' + layer[n.id]; (cell[c] = cell[c] || []).push(n); });
+  const band = {}; let y0 = 0;
+  for(const g of keys){
+    let k = 1; for(let l = 0; l < nl; l++) k = Math.max(k, (cell[g + '|' + l] || []).length);
+    const h = (g === '_' && !useGroups ? 0 : HEAD) + k * (NH + GY) - GY + 14;
+    band[g] = {y: y0, k, h, head: (g === '_' && !useGroups ? 0 : HEAD)}; y0 += h + 18;
+  }
+  const pos = {};
+  const place = () => { for(const g of keys) for(let l = 0; l < nl; l++){ const c = cell[g + '|' + l] || []; const b = band[g];
+    const off = (b.k - c.length) * (NH + GY) / 2;
+    c.forEach((n, i) => pos[n.id] = {x: PAD + l * (NW + GX), y: b.y + b.head + 8 + off + i * (NH + GY), n}); } };
+  place();
+  const bary = (n, dir) => { const nb = (dir ? inn[n.id] : out[n.id]).concat(dir ? [] : []); const ys = nb.map(i => pos[i].y); return ys.length ? ys.reduce((a, b) => a + b) / ys.length : pos[n.id].y; };
+  for(let s = 0; s < 6; s++){
+    for(let l = s % 2 ? nl - 1 : 0; l >= 0 && l < nl; l += s % 2 ? -1 : 1)
+      for(const g of keys){ const c = cell[g + '|' + l]; if(c && c.length > 1){ const dir = !(s % 2); c.sort((a, b) => bary(a, dir) - bary(b, dir)); } }
+    place();
+  }
+  const groups = useGroups ? keys.filter(g => g !== '_').map(g => {
+    const ns = nodes.filter(n => gkey(n) === g), ls = ns.map(n => layer[n.id]);
+    const gm = (M.groups || []).find(x => x.id === g) || {label: g};
+    return {id: g, label: gm.label, x: PAD + Math.min(...ls) * (NW + GX) - 14, y: band[g].y, w: (Math.max(...ls) - Math.min(...ls)) * (NW + GX) + NW + 28, h: band[g].h};
+  }) : [];
+  return {pos, NW, NH, groups, W: PAD * 2 + nl * (NW + GX), H: y0 + 20, layer};
+}
+
+function wrap(s, max, lines){
+  const w = String(s).split(/\s+/), out = []; let cur = '';
+  for(const x of w){ if((cur + ' ' + x).trim().length > max && cur){ out.push(cur); cur = x; } else cur = (cur + ' ' + x).trim(); }
+  if(cur) out.push(cur);
+  if(out.length > lines){ out.length = lines; out[lines - 1] = out[lines - 1].replace(/.{0,2}$/, '…'); }
+  return out;
+}
+
+let G = null;
+function render(){
+  const {nodes, edges} = compute();
+  G = layout(nodes, edges, L >= 2);
+  G.edges = edges;
+  const q = $('#q').value.trim().toLowerCase();
+  let h = '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a909a"/></marker></defs><g id="vp">';
+  h += G.groups.map(g => `<g class="grp"><rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}"/><text x="${g.x + 12}" y="${g.y + 17}">${esc(g.label)}</text></g>`).join('');
+  edges.forEach((e, i) => {
+    const a = G.pos[e.from], b = G.pos[e.to]; let d, mx, my;
+    if(e.back){ const fx = a.x + G.NW / 2, fy = a.y, tx = b.x + G.NW / 2, ty = b.y; d = `M${fx},${fy} C${fx},${fy - 70} ${tx},${ty - 70} ${tx},${ty}`; mx = (fx + tx) / 2; my = (fy + ty) / 2 - 52; }
+    else { const sx = a.x + G.NW, sy = a.y + G.NH / 2, tx = b.x, ty = b.y + G.NH / 2, dx = Math.max(40, (tx - sx) / 2); d = `M${sx},${sy} C${sx + dx},${sy} ${tx - dx},${ty} ${tx},${ty}`; mx = (sx + tx) / 2; my = (sy + ty) / 2; }
+    const lab = e.label ? wrap(e.label, 26, 1)[0] : '';
+    h += `<g class="edge${e.back ? ' back' : ''}" data-i="${i}"><path d="${d}" marker-end="url(#ah)"/>` +
+      (lab ? `<rect class="lbl" x="${mx - lab.length * 3.3 - 3}" y="${my - 9}" width="${lab.length * 6.6 + 6}" height="15" rx="4"/><text x="${mx}" y="${my + 2}" text-anchor="middle">${esc(lab)}</text>` : '') + '</g>';
+  });
+  nodes.forEach(n => {
+    const p = G.pos[n.id], c = kindColor(n.kind), fs = L === 1 ? 15 : 13;
+    const lines = wrap(n.label, L === 1 ? 22 : 20, 2), sub = L >= 2 && n.tech ? wrap(n.tech, 28, 1)[0] : '';
+    const hit = q && ((n.label + ' ' + (n.tech || '') + ' ' + (n.detail || '') + ' ' + (n.basic || '')).toLowerCase().includes(q));
+    const t0 = p.y + (sub ? 22 : G.NH / 2 - (lines.length - 1) * (fs / 1.6) + 4);
+    h += `<g class="node ${n.confidence === 'inferred' ? 'inferred' : n.confidence === 'assumed' ? 'assumed' : ''}${q && !hit ? ' dim' : ''}${selected === n.id ? ' sel' : ''}" data-id="${esc(n.id)}" style="--c:${c}">` +
+      `<rect class="box" x="${p.x}" y="${p.y}" width="${G.NW}" height="${G.NH}"/><rect class="bar" x="${p.x}" y="${p.y + 8}" width="4" height="${G.NH - 16}" rx="2"/>` +
+      lines.map((s, i) => `<text class="t" x="${p.x + 16}" y="${t0 + i * (fs + 2)}" font-size="${fs}">${esc(s)}</text>`).join('') +
+      (sub ? `<text class="sub" x="${p.x + 16}" y="${p.y + G.NH - 10}" font-size="11">${esc(sub)}</text>` : '') +
+      (L >= 3 && n.evidence && n.evidence.length ? `<text class="badge" x="${p.x + G.NW - 8}" y="${p.y + 14}" text-anchor="end">SRC×${n.evidence.length}</text>` : '') +
+      (n.confidence === 'assumed' ? `<text class="badge" x="${p.x + G.NW - 8}" y="${p.y + 14}" text-anchor="end">?</text>` : '') + '</g>';
+  });
+  h += '</g>';
+  $('#svg').innerHTML = h;
+  if(!view) fit();
+  applyView();
+  bind();
+  $('#legend').innerHTML = [...new Set(nodes.map(n => n.kind || 'process'))].map(k => `<span style="--c:${kindColor(k)}"><i></i>${KINDS[k] || k}</span>`).join('') + (L >= 2 ? '<span>dashed box = inferred</span>' : '');
+  document.querySelectorAll('#lv button').forEach(b => b.classList.toggle('on', +b.dataset.l === L));
+  $('#story').innerHTML = L === 1 && M.story ? M.story.map((s, i) => `<div class="s"><b>Step ${i + 1}</b>${esc(s)}</div>`).join('') : '';
+  insights();
+}
+
+function insights(){
+  const el = $('#insights'), N = M.notes || {};
+  if(L < 3){ el.classList.remove('on'); return; }
+  const withEv = M.nodes.filter(n => n.evidence && n.evidence.length).length, inf = M.nodes.filter(n => n.confidence === 'inferred' || n.confidence === 'assumed').length;
+  const list = (t, a) => a && a.length ? `<div><h3>${t}</h3><ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
+  el.innerHTML = `<div><h3>Traceability</h3>${withEv}/${M.nodes.length} nodes cite the source · ${inf} inferred or assumed</div>` + list('Gaps & conflicts in the source', N.gaps) + list('Risks', N.risks) + list('Open questions', N.questions);
+  el.classList.add('on');
+}
+
+let vb = {x: 0, y: 0, w: 1000, h: 600};
+function fit(){ const r = $('#stage').getBoundingClientRect(); const s = Math.min(r.width / G.W, r.height / G.H, 1.4); vb = {w: r.width / s, h: r.height / s, x: -(r.width / s - G.W) / 2, y: -(r.height / s - G.H) / 2}; view = 1; applyView(); }
+function applyView(){ $('#svg').setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); }
+
+function bind(){
+  document.querySelectorAll('.node').forEach(el => {
+    el.onclick = ev => { ev.stopPropagation(); select(el.dataset.id); };
+    el.onmouseenter = () => focus(el.dataset.id); el.onmouseleave = () => focus(null);
+  });
+}
+function focus(id){
+  const svg = $('#svg');
+  document.querySelectorAll('.hl').forEach(e => e.classList.remove('hl'));
+  svg.classList.toggle('focus', !!id);
+  if(!id) return;
+  const near = new Set([id]);
+  G.edges.forEach((e, i) => { if(e.from === id || e.to === id){ near.add(e.from); near.add(e.to); document.querySelector(`.edge[data-i="${i}"]`).classList.add('hl'); } });
+  document.querySelectorAll('.node').forEach(n => near.has(n.dataset.id) && n.classList.add('hl'));
+}
+function select(id){
+  selected = id; const n = byId[id];
+  document.querySelectorAll('.node').forEach(e => e.classList.toggle('sel', e.dataset.id === id));
+  const txt = [L === 1 ? (n.basic || n.detail) : n.basic || '', L >= 2 ? n.detail : '', L >= 3 ? n.expert : ''].filter(Boolean);
+  const ins = G.edges.filter(e => e.to === id), outs = G.edges.filter(e => e.from === id);
+  const lk = (e, side) => `<li><a data-go="${esc(e[side])}">${esc(byId[e[side]].label)}</a>${e.label ? ' — ' + esc(e.label) : ''}</li>`;
+  const kids = M.nodes.filter(c => c.parent === id && lvl(c) > L);
+  $('#panel').innerHTML = `<h2>${esc(n.label)}</h2><span class="pill" style="border-color:${kindColor(n.kind)}">${esc(KINDS[n.kind] || n.kind || '')}</span>` +
+    (n.tech && L >= 2 ? `<span class="pill">${esc(n.tech)}</span>` : '') + (n.confidence && n.confidence !== 'extracted' ? `<span class="pill">${esc(n.confidence)}</span>` : '') +
+    txt.map(t => `<p>${esc(t)}</p>`).join('') +
+    (kids.length ? `<div class="k">Inside (switch level to expand)</div><ul>${kids.map(k => `<li>${esc(k.label)}</li>`).join('')}</ul>` : '') +
+    (ins.length ? `<div class="k">Receives from</div><ul>${ins.map(e => lk(e, 'from')).join('')}</ul>` : '') +
+    (outs.length ? `<div class="k">Sends to</div><ul>${outs.map(e => lk(e, 'to')).join('')}</ul>` : '') +
+    (L >= 2 && n.evidence && n.evidence.length ? `<div class="k">Source</div>${n.evidence.map(x => `<div><b>${esc(x.src)}</b>${x.quote ? `<blockquote>${esc(x.quote)}</blockquote>` : ''}</div>`).join('')}` : '');
+  $('#panel').querySelectorAll('a[data-go]').forEach(a => a.onclick = () => select(a.dataset.go));
+}
+
+$('#lv').onclick = e => { const l = +e.target.dataset.l; if(l){ L = l; view = null; selected = null; render(); } };
+$('#q').oninput = render; $('#fit').onclick = fit;
+$('#svg').addEventListener('wheel', e => { e.preventDefault(); const r = $('#svg').getBoundingClientRect(), f = e.deltaY > 0 ? 1.12 : 1 / 1.12;
+  const mx = vb.x + (e.clientX - r.left) / r.width * vb.w, my = vb.y + (e.clientY - r.top) / r.height * vb.h;
+  vb = {x: mx - (mx - vb.x) * f, y: my - (my - vb.y) * f, w: vb.w * f, h: vb.h * f}; applyView(); }, {passive: false});
+let drag = null;
+$('#svg').onmousedown = e => { drag = {x: e.clientX, y: e.clientY, vb: {...vb}}; };
+window.onmouseup = () => drag = null;
+window.onmousemove = e => { if(!drag) return; const r = $('#svg').getBoundingClientRect(); vb.x = drag.vb.x - (e.clientX - drag.x) / r.width * vb.w; vb.y = drag.vb.y - (e.clientY - drag.y) / r.height * vb.h; applyView(); };
+window.onresize = () => { view = null; render(); };
+$('#title').textContent = M.title; $('#sum').textContent = M.summary || '';
+render();
+</script>
+</body>
+</html>

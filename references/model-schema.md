@@ -49,6 +49,6 @@
 ## Worked examples
 
 - `assets/example-model.json`: requirements doc to platform map.
-- Real repo test: karpathy/micrograd (21 nodes, every node cited to file:line).
+- Real-source proofs (code repo, PDF, Word doc): `proofs/`.
 
 Build: `node scripts/build.mjs assets/example-model.json out.html --level 2`

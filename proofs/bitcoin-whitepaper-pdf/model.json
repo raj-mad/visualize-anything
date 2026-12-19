@@ -1,0 +1,75 @@
+{
+  "title": "Bitcoin whitepaper (PDF, 9 pages)",
+  "summary": "How the paper's proposed system fits together: who pays whom, who keeps the shared history, and how an attacker is held off. Built from the PDF text with page and section references.",
+  "story": [
+    "A payer signs a coin over to a payee and announces it to everyone on a peer-to-peer network.",
+    "Nodes bundle new payments into a block and compete to find a costly proof-of-work for it.",
+    "The winning block is added to a shared chain that everyone agrees is the longest; its order is the record of who paid first.",
+    "The payee checks the chain instead of trusting a bank, and an attacker would have to redo all that work to rewrite history."
+  ],
+  "groups": [
+    {"id": "people", "label": "People"},
+    {"id": "network", "label": "Peer-to-peer network"},
+    {"id": "ledger", "label": "Shared history (the chain)"}
+  ],
+  "nodes": [
+    {"id": "payer", "label": "Payer", "kind": "actor", "level": 1, "group": "people", "basic": "Wants to send electronic cash to someone.", "evidence": [{"src": "bitcoin.pdf p.1 Abstract"}]},
+    {"id": "payee", "label": "Payee", "kind": "actor", "level": 1, "group": "people", "basic": "Receives the payment and wants proof it is not double-spent.", "evidence": [{"src": "bitcoin.pdf p.2 §2"}]},
+    {"id": "network", "label": "Peer-to-peer network", "kind": "service", "level": 1, "basic": "Everyone's computers, working together with no bank in the middle.", "evidence": [{"src": "bitcoin.pdf p.3 §5"}]},
+    {"id": "chain", "label": "Shared history (chain)", "kind": "store", "level": 1, "basic": "The agreed, tamper-evident record of every payment in order.", "evidence": [{"src": "bitcoin.pdf p.2 §3"}]},
+    {"id": "attacker", "label": "Attacker", "kind": "risk", "level": 1, "group": "people", "basic": "Someone trying to rewrite history to take a payment back.", "evidence": [{"src": "bitcoin.pdf p.3 §4"}, {"src": "bitcoin.pdf p.5 §11"}]},
+
+    {"id": "nodes", "label": "Nodes", "kind": "service", "level": 2, "parent": "network", "group": "network", "tech": "peers, best-effort broadcast", "detail": "Computers that relay transactions, build blocks and validate each other's work. They can leave and rejoin at will.", "evidence": [{"src": "bitcoin.pdf p.1 Abstract"}, {"src": "bitcoin.pdf p.3 §5 steps 1-6"}]},
+    {"id": "pow", "label": "Proof-of-work", "kind": "process", "level": 2, "parent": "network", "group": "network", "tech": "SHA-256, nonce search", "detail": "Nodes search for a nonce so the block's hash starts with enough zero bits. Hard to find, one hash to verify.", "evidence": [{"src": "bitcoin.pdf p.3 §4"}]},
+    {"id": "incentive", "label": "Reward and fees", "kind": "concept", "level": 2, "parent": "network", "group": "network", "detail": "The first transaction in a block mints new coin for its creator; later, fees can replace it.", "evidence": [{"src": "bitcoin.pdf p.4 §6"}]},
+    {"id": "tx", "label": "Transaction", "kind": "doc", "level": 2, "parent": "chain", "group": "ledger", "tech": "chain of digital signatures", "detail": "A coin is a chain of signatures; each owner signs a hash of the previous transaction plus the next owner's public key.", "evidence": [{"src": "bitcoin.pdf p.2 §2"}]},
+    {"id": "block", "label": "Block", "kind": "doc", "level": 2, "parent": "chain", "group": "ledger", "tech": "prev hash + nonce + txs", "detail": "A batch of transactions linked to the previous block by its hash. Changing it means redoing its work and every later block's.", "evidence": [{"src": "bitcoin.pdf p.3 §4"}]},
+    {"id": "merkle", "label": "Merkle tree", "kind": "concept", "level": 2, "parent": "chain", "group": "ledger", "detail": "Transactions are hashed in a tree so only the root goes in the block hash; old spent branches can be pruned.", "evidence": [{"src": "bitcoin.pdf p.4 §7"}]},
+    {"id": "spv", "label": "Light verification (SPV)", "kind": "process", "level": 2, "parent": "chain", "group": "ledger", "detail": "Check a payment with only block headers and a Merkle branch, no full node needed.", "evidence": [{"src": "bitcoin.pdf p.5 §8"}]},
+
+    {"id": "broadcast", "label": "Broadcast", "kind": "process", "level": 3, "parent": "nodes", "group": "network", "detail": "New transactions and blocks are sent to all nodes.", "expert": "Delivery is best-effort: a node that misses a block asks for it when the next one arrives (p.4), so the design tolerates dropped messages but assumes eventual connectivity.", "evidence": [{"src": "bitcoin.pdf p.3 §5 step 1"}, {"src": "bitcoin.pdf p.4 §5"}]},
+    {"id": "fork", "label": "Longest-chain rule", "kind": "process", "level": 3, "parent": "nodes", "group": "network", "detail": "Nodes always extend the longest chain; if two blocks arrive at once they keep both branches until one grows longer.", "expert": "This is the consensus rule: the chain with the most proof-of-work wins, so 'one CPU, one vote' replaces 'one IP, one vote'.", "evidence": [{"src": "bitcoin.pdf p.3 §5"}, {"src": "bitcoin.pdf p.3 §4"}]},
+    {"id": "work", "label": "Nonce search", "kind": "process", "level": 3, "parent": "pow", "group": "network", "detail": "Increment a nonce until the block hash has the required zero bits.", "evidence": [{"src": "bitcoin.pdf p.3 §4"}]},
+    {"id": "difficulty", "label": "Difficulty adjustment", "kind": "process", "level": 3, "parent": "pow", "group": "network", "detail": "A moving average targeting blocks per hour: too fast, difficulty rises.", "expert": "Stated only qualitatively; the paper gives no window length or target rate (p.3 §4).", "evidence": [{"src": "bitcoin.pdf p.3 §4"}]},
+    {"id": "sig_chain", "label": "Signature chain", "kind": "process", "level": 3, "parent": "tx", "group": "ledger", "detail": "Verify ownership by following signatures back through each transfer.", "evidence": [{"src": "bitcoin.pdf p.2 §2"}]},
+    {"id": "multi_io", "label": "Multiple inputs and outputs", "kind": "concept", "level": 3, "parent": "tx", "group": "ledger", "detail": "Combine or split value; usually at most two outputs: payment and change.", "evidence": [{"src": "bitcoin.pdf p.5 §9"}]},
+    {"id": "keys", "label": "Fresh key per transaction", "kind": "concept", "level": 3, "parent": "tx", "group": "ledger", "detail": "A new key pair per transaction keeps payments from being linked to one owner.", "expert": "Privacy comes from anonymous keys, not hidden transactions. Multi-input transactions still reveal common ownership (p.6 §10).", "evidence": [{"src": "bitcoin.pdf p.6 §10"}]}
+  ],
+  "edges": [
+    {"from": "payer", "to": "payee", "label": "signed transfer", "basic": "pays directly", "evidence": [{"src": "bitcoin.pdf p.1 Abstract"}]},
+    {"from": "payer", "to": "broadcast", "label": "announces transaction", "basic": "announces payment", "evidence": [{"src": "bitcoin.pdf p.3 §5 step 1"}]},
+    {"from": "payer", "to": "sig_chain", "label": "signs hash + next owner's key", "evidence": [{"src": "bitcoin.pdf p.2 §2"}]},
+    {"from": "broadcast", "to": "work", "label": "txs collected into a block", "evidence": [{"src": "bitcoin.pdf p.3 §5 steps 2-3"}]},
+    {"from": "difficulty", "to": "work", "label": "sets zero-bit target", "evidence": [{"src": "bitcoin.pdf p.3 §4"}]},
+    {"from": "work", "to": "block", "label": "block with valid proof-of-work", "basic": "records it in order", "evidence": [{"src": "bitcoin.pdf p.3 §5 step 4"}]},
+    {"from": "work", "to": "fork", "label": "next proof extends one branch", "evidence": [{"src": "bitcoin.pdf p.3 §5"}]},
+    {"from": "fork", "to": "block", "label": "accept only if txs valid, unspent", "evidence": [{"src": "bitcoin.pdf p.3 §5 step 5"}]},
+    {"from": "incentive", "to": "block", "label": "first tx mints new coin", "evidence": [{"src": "bitcoin.pdf p.4 §6"}]},
+    {"from": "sig_chain", "to": "block", "label": "included in", "evidence": [{"src": "bitcoin.pdf p.3 §5"}]},
+    {"from": "multi_io", "to": "sig_chain", "label": "inputs and change outputs", "evidence": [{"src": "bitcoin.pdf p.5 §9"}]},
+    {"from": "keys", "to": "sig_chain", "label": "new key pair each time", "evidence": [{"src": "bitcoin.pdf p.6 §10"}]},
+    {"from": "block", "to": "merkle", "label": "tx root goes in header hash", "evidence": [{"src": "bitcoin.pdf p.4 §7"}]},
+    {"from": "payee", "to": "spv", "label": "asks for headers + Merkle branch", "basic": "checks it", "evidence": [{"src": "bitcoin.pdf p.5 §8"}]},
+    {"from": "spv", "to": "block", "label": "keeps headers of longest chain", "evidence": [{"src": "bitcoin.pdf p.5 §8"}]},
+    {"from": "spv", "to": "merkle", "label": "Merkle branch to the tx", "evidence": [{"src": "bitcoin.pdf p.5 §8"}]},
+    {"from": "attacker", "to": "block", "label": "tries to rewrite a past block", "basic": "tries to rewrite", "evidence": [{"src": "bitcoin.pdf p.3 §4"}]},
+    {"from": "attacker", "to": "fork", "label": "must outpace the honest chain", "evidence": [{"src": "bitcoin.pdf p.3 §4"}]},
+    {"from": "attacker", "to": "spv", "label": "can fool light clients while overpowering", "evidence": [{"src": "bitcoin.pdf p.5 §8"}]}
+  ],
+  "notes": {
+    "gaps": [
+      "How nodes discover each other is never specified; §5 only says transactions are broadcast to all nodes.",
+      "Difficulty adjustment is described as a moving average with no window or target rate (p.3 §4).",
+      "The paper says fees can eventually replace the block reward (p.4 §6) but does not show fees alone keep honest behavior profitable."
+    ],
+    "risks": [
+      "Security assumes honest nodes hold a majority of CPU power (p.1 Abstract, p.3 §4); a majority attacker can reverse their own recent payments.",
+      "Light clients can be fooled by fabricated transactions while an attacker overpowers the network (p.5 §8).",
+      "Multi-input transactions link their inputs to one owner, weakening the anonymous-key privacy model (p.6 §10)."
+    ],
+    "questions": [
+      "How many confirmations make a payment safe against a given attacker share? (§11 gives the math; the threshold is a business choice.)",
+      "What replaces full-node verification for merchants who receive frequent payments? (§8 suggests running their own nodes.)"
+    ]
+  }
+}

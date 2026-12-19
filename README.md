@@ -20,3 +20,7 @@ See `SKILL.md` for the workflow.
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+## Proofs
+
+Tested on a real codebase, a real PDF and a real Word doc, with screenshots and source links: see [proofs/](proofs/README.md).
