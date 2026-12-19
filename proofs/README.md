@@ -1,14 +1,14 @@
 # Proofs: does it work on real sources?
 
-Three real inputs, three different source types, each mapped at all three levels. Every map has `model.json` (the reusable model) and `map.html` (download and open it; it is one self-contained file with a live Basic / Intermediate / Expert switch).
+Three real inputs, three different source types, each mapped at all three levels. Every map has `model.json` (the reusable model) and `map.html` (open the live map from the table below, or download it; it is one self-contained file with a Basic / Intermediate / Expert switch).
 
 The source files are **not** copied into this repo. Each is linked below so you can check the map against the original.
 
 | Source type | Input (link) | Map | What it surfaced |
 |---|---|---|---|
-| **Codebase** | [karpathy/micrograd](https://github.com/karpathy/micrograd) at commit `7bc720e` (MIT) | [`micrograd-repo/`](micrograd-repo) | No tests for `nn.py`; recursive `build_topo` can hit Python's recursion limit; `.grad` accumulates so a missed `zero_grad()` silently corrupts training |
-| **PDF** | [Bitcoin whitepaper](https://bitcoin.org/bitcoin.pdf), 9 pages, sha256 `b1674191a88ec5cd…` | [`bitcoin-whitepaper-pdf/`](bitcoin-whitepaper-pdf) | Peer discovery never specified; difficulty adjustment has no numbers; fees-only incentive is asserted, not shown; light clients can be fooled by a majority attacker |
-| **Word doc** | [Maryland DoIT Requirements Document template](https://doit.maryland.gov/MITDP-Oversight/Documents/Requirements.docx), sha256 `6fbc4aca3b7e620b…` | [`maryland-requirements-docx/`](maryland-requirements-docx) | A copy-paste slip in §4.1.2 (heading says Stakeholder 2, text says Stakeholder 1); Table 6 missing from the list of tables; traceability fields marked Optional |
+| **Codebase** | [karpathy/micrograd](https://github.com/karpathy/micrograd) at commit `7bc720e` (MIT) | [Open live map](https://raj-mad.github.io/visualize-anything/proofs/micrograd-repo/map.html) · [files](micrograd-repo) | No tests for `nn.py`; recursive `build_topo` can hit Python's recursion limit; `.grad` accumulates so a missed `zero_grad()` silently corrupts training |
+| **PDF** | [Bitcoin whitepaper](https://bitcoin.org/bitcoin.pdf), 9 pages, sha256 `b1674191a88ec5cd…` | [Open live map](https://raj-mad.github.io/visualize-anything/proofs/bitcoin-whitepaper-pdf/map.html) · [files](bitcoin-whitepaper-pdf) | Peer discovery never specified; difficulty adjustment has no numbers; fees-only incentive is asserted, not shown; light clients can be fooled by a majority attacker |
+| **Word doc** | [Maryland DoIT Requirements Document template](https://doit.maryland.gov/MITDP-Oversight/Documents/Requirements.docx), sha256 `6fbc4aca3b7e620b…` | [Open live map](https://raj-mad.github.io/visualize-anything/proofs/maryland-requirements-docx/map.html) · [files](maryland-requirements-docx) | A copy-paste slip in §4.1.2 (heading says Stakeholder 2, text says Stakeholder 1); Table 6 missing from the list of tables; traceability fields marked Optional |
 
 ## What to look for in each
 
