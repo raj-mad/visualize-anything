@@ -16,3 +16,7 @@ Copy this folder to `~/.claude/skills/visualize-anything/`, or upload it as a sk
 node scripts/build.mjs assets/example-model.json demo.html --level 2
 ```
 See `SKILL.md` for the workflow.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
