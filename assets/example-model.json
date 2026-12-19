@@ -1,0 +1,80 @@
+{
+  "title": "FoodRush ordering platform (illustrative example)",
+  "summary": "Made-up requirements doc for a food-delivery platform, shown at three depths. Click a box, hover to trace its connections, switch levels on the right.",
+  "story": [
+    "A customer picks food and places an order.",
+    "The platform charges their card through a payment provider.",
+    "The restaurant is told to start cooking.",
+    "A courier is assigned and delivers it; the customer sees live status."
+  ],
+  "groups": [
+    {"id": "people", "label": "People"},
+    {"id": "clients", "label": "Client apps"},
+    {"id": "core", "label": "Platform services"},
+    {"id": "data", "label": "Data"},
+    {"id": "vendors", "label": "Third parties"}
+  ],
+  "nodes": [
+    {"id": "customer", "label": "Customer", "kind": "actor", "level": 1, "group": "people", "basic": "Hungry person ordering food.", "evidence": [{"src": "requirements.pdf p.2 §1.1", "quote": "Customers browse menus and place orders."}]},
+    {"id": "restaurant", "label": "Restaurant", "kind": "actor", "level": 1, "group": "people", "basic": "Receives orders and cooks them.", "evidence": [{"src": "requirements.pdf p.2 §1.2"}]},
+    {"id": "courier", "label": "Courier", "kind": "actor", "level": 1, "group": "people", "basic": "Picks up and delivers the food.", "evidence": [{"src": "requirements.pdf p.2 §1.3"}]},
+    {"id": "platform", "label": "Order Platform", "kind": "service", "level": 1, "group": "core", "basic": "The system that connects everyone and keeps orders moving.", "evidence": [{"src": "requirements.pdf p.3 §2"}]},
+    {"id": "payments", "label": "Payment Provider", "kind": "external", "level": 1, "group": "vendors", "basic": "Handles card payments so we never touch card numbers.", "tech": "Third-party PSP", "evidence": [{"src": "requirements.pdf p.5 §4.2", "quote": "Card data must never be stored by FoodRush."}]},
+
+    {"id": "customer_app", "label": "Customer App", "kind": "service", "level": 2, "parent": "platform", "group": "clients", "tech": "Mobile (iOS/Android)", "detail": "Browse menus, order, track delivery.", "evidence": [{"src": "requirements.pdf p.3 §2.1"}]},
+    {"id": "restaurant_app", "label": "Restaurant Tablet", "kind": "service", "level": 2, "parent": "platform", "group": "clients", "tech": "Tablet web app", "detail": "Accept or reject incoming orders, mark ready.", "evidence": [{"src": "requirements.pdf p.3 §2.2"}]},
+    {"id": "courier_app", "label": "Courier App", "kind": "service", "level": 2, "parent": "platform", "group": "clients", "tech": "Mobile", "detail": "Receive delivery jobs, share GPS.", "evidence": [{"src": "requirements.pdf p.4 §2.3"}]},
+    {"id": "api_gw", "label": "API Gateway", "kind": "service", "level": 2, "parent": "platform", "group": "core", "tech": "REST + auth", "detail": "Single entry point; authenticates users and rate-limits.", "confidence": "inferred", "evidence": [{"src": "requirements.pdf p.6 §5.1", "quote": "All clients authenticate with short-lived tokens."}]},
+    {"id": "order_svc", "label": "Order Service", "kind": "service", "level": 2, "parent": "platform", "group": "core", "tech": "Stateless service", "detail": "Owns the order lifecycle: created, paid, accepted, delivered.", "evidence": [{"src": "requirements.pdf p.4 §3.1"}]},
+    {"id": "menu_svc", "label": "Menu Service", "kind": "service", "level": 2, "parent": "platform", "group": "core", "detail": "Menus, prices and availability.", "evidence": [{"src": "requirements.pdf p.4 §3.2"}]},
+    {"id": "dispatch_svc", "label": "Dispatch Service", "kind": "service", "level": 2, "parent": "platform", "group": "core", "detail": "Chooses the nearest free courier.", "evidence": [{"src": "requirements.pdf p.5 §3.4"}]},
+    {"id": "notif_svc", "label": "Notification Service", "kind": "service", "level": 2, "parent": "platform", "group": "core", "detail": "Pushes status updates to customers.", "evidence": [{"src": "requirements.pdf p.5 §3.5"}]},
+    {"id": "orders_db", "label": "Orders DB", "kind": "store", "level": 2, "parent": "platform", "group": "data", "tech": "Relational DB", "detail": "Source of truth for orders and payments state.", "confidence": "inferred", "evidence": [{"src": "requirements.pdf p.6 §5.3", "quote": "Orders must survive a full restart with no loss."}]},
+
+    {"id": "fraud", "label": "Fraud Check", "kind": "process", "level": 3, "parent": "order_svc", "group": "core", "detail": "Scores each order before charging.", "expert": "Req 4.4 asks for 'basic fraud screening' but gives no threshold or owner. Treated as a synchronous call that can block checkout.", "confidence": "assumed", "evidence": [{"src": "requirements.pdf p.5 §4.4"}]},
+    {"id": "webhooks", "label": "Payment Webhooks", "kind": "process", "level": 3, "parent": "order_svc", "group": "core", "detail": "Receives async payment confirmations.", "expert": "Providers retry webhooks, so handlers must be idempotent or an order can be marked paid twice.", "evidence": [{"src": "requirements.pdf p.5 §4.3"}]},
+    {"id": "idem", "label": "Idempotency Store", "kind": "store", "level": 3, "parent": "orders_db", "group": "data", "tech": "Key-value store", "detail": "Remembers processed request IDs.", "expert": "Not mentioned in the source at all; added because §4.3 retries make it necessary.", "confidence": "assumed"}
+  ],
+  "edges": [
+    {"from": "customer", "to": "platform", "label": "places order", "basic": "orders food", "evidence": [{"src": "requirements.pdf p.2"}]},
+    {"from": "platform", "to": "payments", "label": "charge card", "basic": "takes payment"},
+    {"from": "platform", "to": "restaurant", "label": "new order alert", "basic": "tells them to cook"},
+    {"from": "platform", "to": "courier", "label": "delivery job", "basic": "sends a job"},
+
+    {"from": "customer", "to": "customer_app", "label": "uses"},
+    {"from": "restaurant", "to": "restaurant_app", "label": "uses"},
+    {"from": "courier", "to": "courier_app", "label": "uses"},
+    {"from": "customer_app", "to": "api_gw", "label": "HTTPS + token"},
+    {"from": "restaurant_app", "to": "api_gw", "label": "HTTPS + token"},
+    {"from": "courier_app", "to": "api_gw", "label": "HTTPS + GPS pings"},
+    {"from": "api_gw", "to": "order_svc", "label": "create / read order"},
+    {"from": "order_svc", "to": "menu_svc", "label": "price lookup"},
+    {"from": "order_svc", "to": "orders_db", "label": "persist state"},
+    {"from": "order_svc", "to": "payments", "label": "charge card"},
+    {"from": "order_svc", "to": "dispatch_svc", "label": "OrderAccepted"},
+    {"from": "order_svc", "to": "notif_svc", "label": "status changed"},
+    {"from": "dispatch_svc", "to": "courier_app", "label": "push job"},
+    {"from": "notif_svc", "to": "customer_app", "label": "push status"},
+    {"from": "order_svc", "to": "restaurant_app", "label": "new order"},
+
+    {"from": "order_svc", "to": "fraud", "label": "score order", "level": 3},
+    {"from": "fraud", "to": "payments", "label": "then charge", "level": 3},
+    {"from": "payments", "to": "webhooks", "label": "payment result", "level": 3},
+    {"from": "webhooks", "to": "orders_db", "label": "mark paid", "level": 3},
+    {"from": "webhooks", "to": "idem", "label": "dedupe by event id", "level": 3}
+  ],
+  "notes": {
+    "gaps": [
+      "§4.4 requires fraud screening but names no threshold, owner or fallback.",
+      "No requirement says what happens when no courier accepts within a time limit."
+    ],
+    "risks": [
+      "Webhook retries (§4.3) can double-apply payment results without idempotency.",
+      "Single relational DB is a throughput ceiling at the 'lunch rush' load in §6."
+    ],
+    "questions": [
+      "Is dispatch allowed to over-assign couriers during peaks?",
+      "Who pays when a restaurant rejects after the courier is already en route?"
+    ]
+  }
+}
