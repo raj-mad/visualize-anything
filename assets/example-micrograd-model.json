@@ -1,0 +1,78 @@
+{
+  "title": "micrograd (karpathy/micrograd)",
+  "summary": "A ~150-line library that learns by backpropagation: an autograd engine over single numbers, and a tiny PyTorch-like neural-net library built on it. Mapped from the repo at a shallow clone.",
+  "story": [
+    "You write ordinary math on special number objects (Value) instead of plain floats.",
+    "Each operation quietly remembers which numbers it came from, building a graph of the calculation.",
+    "Calling backward() walks that graph in reverse and works out how much each number affected the result (its gradient).",
+    "The neural-net library is just neurons made of those operations, so training = nudge weights against their gradients."
+  ],
+  "groups": [
+    {"id": "people", "label": "People"},
+    {"id": "engine", "label": "micrograd/engine.py"},
+    {"id": "nnlib", "label": "micrograd/nn.py"},
+    {"id": "demo", "label": "Notebooks"},
+    {"id": "tests", "label": "test/"}
+  ],
+  "nodes": [
+    {"id": "you", "label": "You (the programmer)", "kind": "actor", "level": 1, "group": "people", "basic": "Builds networks and trains them.", "confidence": "inferred", "evidence": [{"src": "README.md:18-37", "quote": "from micrograd.engine import Value"}]},
+    {"id": "notebook", "label": "Demo notebooks", "kind": "doc", "level": 1, "basic": "Worked examples: training a small network and drawing the calculation graph.", "evidence": [{"src": "README.md:41"}, {"src": "README.md:51"}]},
+    {"id": "nn", "label": "Neural-net library", "kind": "service", "level": 1, "basic": "Neurons, layers and a multi-layer network with a PyTorch-like API.", "evidence": [{"src": "micrograd/nn.py:1-60"}]},
+    {"id": "engine", "label": "Autograd engine", "kind": "service", "level": 1, "basic": "Tracks every calculation so it can compute gradients automatically.", "evidence": [{"src": "micrograd/engine.py:2-94"}]},
+    {"id": "tests", "label": "Test suite", "kind": "process", "level": 1, "basic": "Checks the engine's gradients against PyTorch.", "evidence": [{"src": "README.md:65"}, {"src": "test/test_engine.py:1-2"}]},
+
+    {"id": "value", "label": "Value", "kind": "store", "level": 2, "parent": "engine", "group": "engine", "tech": "scalar + .grad + _prev", "detail": "Wraps one number. Stores its data, its gradient, the Values it was computed from, and the op that made it.", "evidence": [{"src": "micrograd/engine.py:5-11"}]},
+    {"id": "ops", "label": "Operator overloads", "kind": "process", "level": 2, "parent": "engine", "group": "engine", "tech": "__add__ __mul__ __pow__ relu", "detail": "Python operators on Values return a new Value and attach a closure that knows the local derivative.", "evidence": [{"src": "micrograd/engine.py:13-52"}]},
+    {"id": "backprop", "label": "backward()", "kind": "process", "level": 2, "parent": "engine", "group": "engine", "tech": "reverse-mode autodiff", "detail": "Orders the graph, seeds the output gradient with 1, and applies the chain rule back to every input.", "evidence": [{"src": "micrograd/engine.py:54-70"}]},
+    {"id": "module", "label": "Module", "kind": "concept", "level": 2, "parent": "nn", "group": "nnlib", "tech": "base class", "detail": "Provides zero_grad() and the parameters() contract.", "evidence": [{"src": "micrograd/nn.py:4-11"}]},
+    {"id": "neuron", "label": "Neuron", "kind": "service", "level": 2, "parent": "nn", "group": "nnlib", "tech": "w·x + b, ReLU", "detail": "Weighted sum of inputs plus bias, optionally passed through ReLU.", "expert": "Weights start at random.uniform(-1,1) with no seed, so two runs of the same script train differently (nn.py:16).", "evidence": [{"src": "micrograd/nn.py:13-28"}]},
+    {"id": "layer", "label": "Layer", "kind": "service", "level": 2, "parent": "nn", "group": "nnlib", "detail": "A list of neurons fed the same input.", "evidence": [{"src": "micrograd/nn.py:30-43"}]},
+    {"id": "mlp", "label": "MLP", "kind": "service", "level": 2, "parent": "nn", "group": "nnlib", "detail": "A stack of layers; the last layer is linear (no ReLU).", "expert": "nonlin=i!=len(nouts)-1 makes only the final layer linear (nn.py:49); a different output activation would need a code change.", "evidence": [{"src": "micrograd/nn.py:45-60"}]},
+    {"id": "loss_sgd", "label": "Loss + SGD loop", "kind": "process", "level": 2, "parent": "notebook", "group": "demo", "detail": "Max-margin (SVM-style) loss and stochastic gradient descent, written inside the demo notebook.", "confidence": "inferred", "evidence": [{"src": "README.md:41", "quote": "simple svm \"max-margin\" binary classification loss and using SGD"}]},
+    {"id": "moons", "label": "Moons dataset", "kind": "external", "level": 2, "parent": "notebook", "group": "demo", "detail": "2-D toy classification data the demo trains on.", "confidence": "inferred", "evidence": [{"src": "README.md:41", "quote": "decision boundary on the moon dataset"}]},
+    {"id": "trace", "label": "Graph tracer", "kind": "process", "level": 2, "parent": "notebook", "group": "demo", "tech": "graphviz draw_dot", "detail": "Walks the _prev links and draws the calculation graph with data and gradients.", "confidence": "inferred", "evidence": [{"src": "README.md:51"}]},
+    {"id": "test_engine", "label": "test_engine.py", "kind": "process", "level": 2, "parent": "tests", "group": "tests", "detail": "Builds the same expressions with Value and with torch, then compares values and gradients.", "evidence": [{"src": "test/test_engine.py:4-27"}, {"src": "test/test_engine.py:28"}]},
+    {"id": "pytorch", "label": "PyTorch", "kind": "external", "level": 2, "parent": "tests", "group": "tests", "tech": "reference implementation", "detail": "Only needed to run the tests; not a runtime dependency.", "evidence": [{"src": "README.md:65"}]},
+
+    {"id": "closures", "label": "Primitive ops + _backward closures", "kind": "process", "level": 3, "parent": "ops", "group": "engine", "detail": "Add, multiply, power and ReLU each define their own local gradient rule.", "expert": "Each closure uses += on .grad, which is what makes a Value used twice get gradients summed correctly (engine.py:17-20, 28-31).", "evidence": [{"src": "micrograd/engine.py:17-20"}, {"src": "micrograd/engine.py:28-31"}, {"src": "micrograd/engine.py:48-50"}]},
+    {"id": "derived", "label": "Derived ops", "kind": "process", "level": 3, "parent": "ops", "group": "engine", "tech": "neg, sub, truediv, r-ops", "detail": "Subtraction, division and negation are rewritten in terms of add, mul and pow.", "expert": "No gradient code of their own, so fewer places for a calculus bug (engine.py:72-91).", "evidence": [{"src": "micrograd/engine.py:72-91"}]},
+    {"id": "topo", "label": "Topological sort", "kind": "process", "level": 3, "parent": "backprop", "group": "engine", "tech": "recursive DFS", "detail": "Orders Values so every node is processed after everything that depends on it.", "expert": "build_topo is recursive, so a very deep graph can hit Python's recursion limit (engine.py:59-65). Not stated in the repo; inferred from the code.", "confidence": "inferred", "evidence": [{"src": "micrograd/engine.py:56-66"}]},
+    {"id": "chain", "label": "Chain-rule loop", "kind": "process", "level": 3, "parent": "backprop", "group": "engine", "detail": "Sets the output grad to 1, then calls each node's _backward in reverse order.", "evidence": [{"src": "micrograd/engine.py:68-70"}]}
+  ],
+  "edges": [
+    {"from": "you", "to": "loss_sgd", "label": "writes the training loop", "basic": "runs", "evidence": [{"src": "README.md:41"}]},
+    {"from": "you", "to": "mlp", "label": "MLP(nin, [16,16,1])", "basic": "builds networks", "evidence": [{"src": "README.md:41"}]},
+    {"from": "mlp", "to": "layer", "label": "holds layers", "evidence": [{"src": "micrograd/nn.py:49"}]},
+    {"from": "layer", "to": "neuron", "label": "holds neurons", "evidence": [{"src": "micrograd/nn.py:33"}]},
+    {"from": "module", "to": "mlp", "label": "base class", "evidence": [{"src": "micrograd/nn.py:45"}]},
+    {"from": "neuron", "to": "value", "label": "weights and bias are Values", "evidence": [{"src": "micrograd/nn.py:16-17"}]},
+    {"from": "neuron", "to": "closures", "label": "wi*xi, sum, relu", "basic": "every number is tracked by", "evidence": [{"src": "micrograd/nn.py:21-22"}]},
+    {"from": "closures", "to": "value", "label": "returns new Value, records _prev", "evidence": [{"src": "micrograd/engine.py:15"}]},
+    {"from": "derived", "to": "closures", "label": "rewritten as + * **", "level": 3, "evidence": [{"src": "micrograd/engine.py:72-91"}]},
+    {"from": "loss_sgd", "to": "mlp", "label": "forward pass", "basic": "trains it", "evidence": [{"src": "README.md:41"}]},
+    {"from": "loss_sgd", "to": "topo", "label": "loss.backward()", "evidence": [{"src": "README.md:34"}]},
+    {"from": "loss_sgd", "to": "module", "label": "zero_grad(), parameters()", "confidence": "inferred", "evidence": [{"src": "micrograd/nn.py:6-11"}]},
+    {"from": "topo", "to": "chain", "label": "reverse order", "level": 3, "evidence": [{"src": "micrograd/engine.py:67-70"}]},
+    {"from": "chain", "to": "closures", "label": "calls v._backward()", "evidence": [{"src": "micrograd/engine.py:70"}]},
+    {"from": "chain", "to": "value", "label": "accumulates .grad", "evidence": [{"src": "micrograd/engine.py:68"}]},
+    {"from": "moons", "to": "loss_sgd", "label": "training data", "evidence": [{"src": "README.md:41"}]},
+    {"from": "trace", "to": "value", "label": "walks _prev, draws graph", "evidence": [{"src": "README.md:51"}]},
+    {"from": "test_engine", "to": "closures", "label": "builds expressions", "evidence": [{"src": "test/test_engine.py:4-12"}]},
+    {"from": "test_engine", "to": "topo", "label": "y.backward()", "basic": "checks its gradients", "evidence": [{"src": "test/test_engine.py:12"}]},
+    {"from": "pytorch", "to": "test_engine", "label": "reference gradients", "evidence": [{"src": "test/test_engine.py:14-24"}]}
+  ],
+  "notes": {
+    "gaps": [
+      "Only test/test_engine.py exists; nn.py (Neuron, Layer, MLP) has no tests in this repo.",
+      "The training loop and loss live only in demo.ipynb, so the library has no reusable optimizer; README describes it but the code is not in micrograd/."
+    ],
+    "risks": [
+      "Recursive build_topo can exceed Python's recursion limit on very deep graphs (inferred from engine.py:59-65).",
+      ".grad accumulates with +=, so forgetting zero_grad() between steps silently corrupts training (engine.py:17-20, nn.py:6-8).",
+      "Unseeded random init (nn.py:16) makes runs non-reproducible."
+    ],
+    "questions": [
+      "Is the scalar-only design deliberate for teaching, with no plan for tensors? (README.md:6 says 'Potentially useful for educational purposes'.)"
+    ]
+  }
+}

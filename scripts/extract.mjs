@@ -50,16 +50,12 @@ for (const f of files.filter(f => CODE.test(f))) {
   let text; try { text = fs.readFileSync(f, 'utf8'); } catch { continue; }
   const lines = text.split(/\r?\n/);
   lines.forEach((l, i) => { if (entry.test(l) || (i === 0 && entry.test(rel(f)))) console.log(`${rel(f)}:${i + 1}: ${l.trim().slice(0, 120)}`); });
-  const mod = path.dirname(rel(f));
   lines.forEach(l => {
-    const m = l.match(/(?:from|import|require\(|include|use)\s*\(?\s*['"]?(\.{1,2}\/[^'"\s;)]+|[\w.]+(?=['"]?\s*;?\s*$))/);
-    if (m && m[1].startsWith('.')) {
-      const to = path.posix.dirname(path.posix.normalize(path.posix.join(mod, m[1])));
-      if (to !== mod) { const k = `${mod} -> ${to}`; imports[k] = (imports[k] || 0) + 1; }
-    }
+    const tos = resolveImports(l, rel(f));
+    tos.forEach(to => { if (to !== rel(f)) { const k = `${rel(f)} -> ${to}`; imports[k] = (imports[k] || 0) + 1; } });
   });
 }
-console.log('\n# MODULE IMPORT EDGES (directory level, count)');
+console.log('\n# IMPORT EDGES (file -> file inside this repo; Python, JS/TS, Java/Kotlin)');
 Object.entries(imports).sort((a, b) => b[1] - a[1]).slice(0, 60).forEach(([k, v]) => console.log(`${k}  ×${v}`));
 
 console.log('\n# EXTERNAL CALLS / CONFIG HINTS');
@@ -77,4 +73,21 @@ function dumpFile(f, tag, limit = MAX_LINES) {
   if (text.includes('\u0000')) { console.log(`[${tag}] ${f}: binary file; use a PDF/Office skill`); return; }
   console.log(`\n===== [${tag}] ${tag === 'FILE' ? f : rel(f)} =====`);
   text.split(/\r?\n/).slice(0, limit).forEach((l, i) => console.log(`${String(i + 1).padStart(4)}| ${l}`));
+}
+
+// Resolve one import line to repo-relative files that exist. Misses are silent (external packages).
+function resolveImports(line, from) {
+  const known = resolveImports.known || (resolveImports.known = new Set(files.map(rel)));
+  const out = new Set();
+  const tryPaths = base => { for (const x of ['', '.py', '.ts', '.tsx', '.js', '.jsx', '.mjs', '.java', '.kt', '.go', '/__init__.py', '/index.ts', '/index.js']) if (known.has(base + x)) { out.add(base + x); return true; } return false; };
+  let m;
+  if ((m = line.match(/^\s*from\s+([\w.]+)\s+import\s+([\w, *]+)/))) {            // python: from a.b import c
+    const dots = m[1].match(/^\.*/)[0].length, mod = m[1].slice(dots).split('.').filter(Boolean);
+    const root = dots ? path.posix.join(path.posix.dirname(from), ...Array(dots - 1).fill('..')) : '.';
+    const base = path.posix.normalize(path.posix.join(root, ...mod));
+    if (!tryPaths(base)) m[2].split(',').forEach(n => tryPaths(base + '/' + n.trim()));
+  } else if ((m = line.match(/^\s*import\s+([\w.]+)/)) && /\.py$/.test(from)) tryPaths(m[1].split('.').join('/'));
+  else if ((m = line.match(/(?:from|import|require\()\s*\(?\s*['\"](\.{1,2}\/[^'\"]+)['\"]/))) tryPaths(path.posix.normalize(path.posix.join(path.posix.dirname(from), m[1])));
+  else if ((m = line.match(/^\s*import\s+(?:static\s+)?([\w.]+);/))) { const p = m[1].split('.').join('/'); for (const k of known) if (k.endsWith(p + '.java') || k.endsWith(p + '.kt')) out.add(k); }
+  return [...out];
 }

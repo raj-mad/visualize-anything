@@ -44,6 +44,23 @@ for (const n of M.nodes || []) {
   if (!n.basic && n.level === 1) warns.push(`node ${n.id}: level-1 nodes need a one-sentence "basic" explanation`);
   if (!(n.evidence || []).length && n.confidence !== 'assumed' && n.confidence !== 'inferred') warns.push(`node ${n.id}: no evidence and not marked inferred/assumed (every claim should trace to the source or admit it is a guess)`);
 }
+// Connectivity check per level, mirroring the viewer's collapse rules
+for (const L of [1, 2, 3]) {
+  const lv = n => n.level || 2, byId = Object.fromEntries((M.nodes || []).map(n => [n.id, n]));
+  const vis = id => { let n = byId[id]; while (n && lv(n) > L) n = n.parent ? byId[n.parent] : null; return n && n.id; };
+  const expanded = new Set((M.nodes || []).filter(n => lv(n) <= L && n.parent).map(n => n.parent));
+  const shown = (M.nodes || []).filter(n => lv(n) <= L && !expanded.has(n.id));
+  const touched = new Set();
+  for (const e of M.edges || []) {
+    if (L === 1 && !e.basic) continue;
+    const f = vis(e.from), t = vis(e.to);
+    if (!f || !t || f === t || expanded.has(f) || expanded.has(t)) continue;
+    if (f === e.from && t === e.to && (e.level || 1) > L) continue;
+    touched.add(f); touched.add(t);
+  }
+  const lonely = shown.filter(n => !touched.has(n.id)).map(n => n.id);
+  if (lonely.length && shown.length > 1) warns.push(`level ${L}: no edges reach ${lonely.join(', ')} (edges on an expanded parent are dropped; write edges between leaf nodes so they roll up)`);
+}
 console.log(`nodes: L1=${count(1)} L2=${count(2)} L3=${count(3)} | edges: ${(M.edges || []).length}`);
 warns.forEach(w => console.log('warn:  ' + w));
 if (errors.length) { errors.forEach(e => console.error('ERROR: ' + e)); process.exit(1); }

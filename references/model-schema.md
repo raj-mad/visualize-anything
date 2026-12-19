@@ -43,9 +43,12 @@
 
 - At level L, nodes with `level <= L` are drawn. A node that has any visible child is *expanded*: it disappears (its children replace it) and its own edges are dropped.
 - An edge touching a hidden node is redrawn to that node's nearest visible ancestor; duplicates merge and their labels join.
-- So: **when you add children to a node, give the children their own edges.** Keep the parent's edges for the collapsed view.
+- So: **write edges between the deepest (leaf) nodes** and let them roll up. If a node has children, add a child for its own core logic (e.g. `order_core`) and attach edges there; a parent with visible children has no edges of its own.
+- Basic shows only edges that have a `basic` label.
 
-## Worked example
+## Worked examples
 
-See `assets/example-model.json`. Build it:
-`node scripts/build.mjs assets/example-model.json out.html --level 2`
+- `assets/example-model.json`: requirements doc to platform map.
+- Real repo test: karpathy/micrograd (21 nodes, every node cited to file:line).
+
+Build: `node scripts/build.mjs assets/example-model.json out.html --level 2`
