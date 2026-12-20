@@ -8,6 +8,10 @@ A Claude skill that turns any source (PDF, Word doc, requirements doc, codebase,
 
 Inspired by Archify (verifiable, source-pinned diagrams), reverse-engineering practice (outside-in, verify, mark guesses) and Karpathy's LLM-wiki idea (compile once into a persistent model).
 
+![Intermediate view of a real codebase (karpathy/micrograd), every box cited to a file and line](proofs/micrograd-repo/intermediate.png)
+
+*One model, three zoom levels. Above: the Intermediate view of [karpathy/micrograd](https://github.com/karpathy/micrograd). [Open the live maps](https://raj-mad.github.io/visualize-anything/proofs/).*
+
 ## Install
 Copy this folder to `~/.claude/skills/visualize-anything/`, or upload it as a skill in Claude.
 
@@ -24,3 +28,7 @@ MIT, see [LICENSE](LICENSE).
 ## Proofs
 
 Live maps: https://raj-mad.github.io/visualize-anything/proofs/ . Tested on a real codebase, a real PDF and a real Word doc, with screenshots and source links: see [proofs/](proofs/README.md).
+
+## Related
+
+[legacy-migration-navigator](https://github.com/raj-mad/legacy-migration-navigator): an MCP server and skill that maps a legacy Java monolith and drafts a microservice split, requirements and stories.
