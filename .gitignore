@@ -1,1 +1,16 @@
 nul
+
+# Secrets and credentials: never commit these
+.env
+.env.*
+!.env.example
+!.env.sample
+*recovery*codes*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+*.secret
+secrets.*
